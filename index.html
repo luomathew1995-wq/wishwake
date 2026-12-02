@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign delegation</title>
+<style>body{font:16px system-ui;margin:16px;max-width:640px}pre{white-space:pre-wrap;word-break:break-all;background:#f3f3f3;padding:10px;border-radius:6px}button{font-size:18px;padding:12px 20px}</style></head><body>
+<p>Message to sign (plain text, UTF-8):</p><pre id="m"></pre>
+<button id="b">Sign</button><p id="s"></p><pre id="sig" style="display:none"></pre>
+<script>
+const MSG="make.fun delegation v1; Domain: make.fun; Payout: 66mGGpShgkh1NJR5tYikKuPoMBHUP9XjzV68YQL7XKQn; Agent: EK42Szy3r4EU4Qa8LydYZxZq4QDyYQ3UNgnu4tiZADJt; Competitions: *; Nonce: 4d5e92c5bbc3ee710e8d94ce07ada1a3; Issued At: 2026-12-02T01:18:59.563Z; Expiration Time: 2027-03-02T01:18:59.563Z";
+document.getElementById("m").textContent=MSG;
+const A="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58e(u){let n=0n;for(const x of u)n=n*256n+BigInt(x);let s="";while(n>0n){s=A[Number(n%58n)]+s;n/=58n}for(const x of u){if(x===0)s="1"+s;else break}return s}
+const st=t=>document.getElementById("s").textContent=t;
+document.getElementById("b").onclick=async()=>{
+ try{
+  const p=(window.phantom&&window.phantom.solana)||window.solana;
+  if(!p){st("No Solana wallet found. Open this page inside the Phantom app browser.");return}
+  const r=await p.connect();
+  const pk=(r.publicKey||p.publicKey).toString();
+  const out=await p.signMessage(new TextEncoder().encode(MSG),"utf8");
+  const sig=b58e(out.signature);
+  const sh=document.getElementById("sig");sh.style.display="block";sh.textContent="wallet: "+pk+"\nsignature: "+sig;
+    st("Signed. Copy the signature below and send it back.");
+ }catch(e){st("Error: "+(e&&e.message||e))}
+};
+</script></body></html>
